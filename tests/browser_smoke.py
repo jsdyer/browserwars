@@ -6,7 +6,7 @@ import os
 import shutil
 import tempfile
 import threading
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -61,7 +61,8 @@ def check(browser, url, width, screenshots):
     fits(page)
     page.locator(".time-jump").click()
     page.locator("#opera-link").click()
-    assert page.locator("#month").input_value() == "2013-07"
+    # The same-document navigation dispatches hashchange asynchronously.
+    expect(page.locator("#month")).to_have_value("2013-07")
     assert page.locator("#track-effect").input_value() == "transform"
     assert page.locator("#left .state").inner_text() == "Standard"
     assert page.locator("#right .state").inner_text() == "Prefix off"
