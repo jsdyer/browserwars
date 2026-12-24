@@ -6,9 +6,12 @@
     ["Round corners", "firefox-3", "ie-8", "border-radius", true],
     ["Early shadows", "safari-3", "firefox-3.5", "box-shadow", true],
     ["IE grows up", "ie-8", "ie-9", "transform", true],
-    ["The first Chrome", "chrome-1", "opera-9.5", "text-shadow", false],
+    ["Chrome 1", "chrome-1", "opera-9.5", "text-shadow", false],
     ["Tinted buttons", "chrome-18", "safari-6", "filter", true],
-    ["New rotation", "firefox-72", "chrome-103", "rotate", false]
+    ["New rotation", "firefox-72", "chrome-103", "rotate", false],
+    ["Opera rollback", "opera-12.1", "opera-15", "transform", false],
+    ["Dotted ring", "firefox-1", "ie-6", "outline-style", true],
+    ["Red dots", "chrome-25", "firefox-45", "text-emphasis", true]
   ],
   "features": {
     "border-radius": ["Round corners", "25px", "This single radius turns a rectangular button into a pill. Try switching the vendor prefixes off."],
@@ -25,6 +28,21 @@
     "font-variant-caps": ["Small capitals", "small-caps", "Lowercase letters appear as smaller capitals. The exact form depends on the typeface."],
     "rotate": ["Standalone rotation", "9deg", "This tilt uses the separate rotate property. Compare the earlier transform property."],
     "border-block": ["Horizontal stripes", "6px double #af2673", "With horizontal writing, the block edges are the top and bottom of the button."],
-    "border-inline-start": ["Leading border", "10px solid #eb5a41", "With left-to-right text the inline start edge sits on the left."]
+    "border-inline-start": ["Leading border", "10px solid #eb5a41", "With left-to-right text the inline start edge sits on the left."],
+    "font-family": ["Typewriter lettering", "monospace", "Each character takes the same width, just like the digits on the visitor counter."],
+    "text-indent": ["Indent the label", "24px", "An indent adds room before the first letter of the guestbook invitation."],
+    "color": ["Red ink", "#ac1641", "A text colour can change the lettering while leaving the border alone."],
+    "font-style": ["Italics", "italic", "Look at the slant of the letters. The typeface determines how the italic version looks."],
+    "background-color": ["Mint paper", "#71f5d0", "The yellow background turns mint green."],
+    "border-style": ["Dashed frame", "dashed", "Break the solid border into dashes. The corners can look different in different browsers."],
+    "word-spacing": ["Separate words", "18px", "Only the gap between the two words grows."],
+    "outline-style": ["Dotted halo", "dotted", "A dotted ring sits outside the button. Its width and colour are fixed for this experiment."],
+    "outline-offset": ["Floating outline", "6px", "Watch the gap between the button and its white outline open up."],
+    "text-decoration-line": ["Cross out the label", "line-through", "Replace the underline with a line through the letters."],
+    "text-emphasis": ["Emphasis dots", "filled dot #a0103e", "Tiny red dots mark the letters. The exact position depends on the typeface."],
+    "padding-block": ["Tall button", "20px", "In horizontal writing, extra space inside both the top and bottom edges makes the button taller."],
+    "border-inline": ["Striped sides", "8px double #ac1641", "With horizontal text, the inline edges are the left and right sides."],
+    "translate": ["Slide the button", "24px 0", "A separate translate property slides the button to the right without moving the counter."],
+    "scale": ["Shrink the button", "0.72", "Both the type and the frame shrink around the centre of the button."]
   }
 }

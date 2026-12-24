@@ -59,6 +59,53 @@ def check(browser, url, width, screenshots):
     assert "browser-wars" in result.value.suggested_filename
     assert len(result.value.path().read_text().splitlines()) == 1 + 2 * page.locator(".property").count()
     fits(page)
+    page.locator(".time-jump").click()
+    page.locator("#opera-link").click()
+    assert page.locator("#month").input_value() == "2013-07"
+    assert page.locator("#track-effect").input_value() == "transform"
+    assert page.locator("#left .state").inner_text() == "Standard"
+    assert page.locator("#right .state").inner_text() == "Prefix off"
+    assert "Opera 15" in page.locator("#movement").inner_text()
+    page.reload()
+    page.wait_for_selector("#workspace")
+    assert page.locator("#history").bounding_box()["y"] < 100
+    page.locator("#history").screenshot(path=screenshots / f"month-{width}.png")
+    page.locator("#track-prefix").check()
+    assert page.locator("#right .state").inner_text() == "Prefixed"
+    page.locator("#later").click()
+    assert page.locator("#month").input_value() == "2014-07"
+    assert "Opera 23" in page.locator("#movement").inner_text()
+    page.locator("#earlier").click()
+    assert page.locator("#month").input_value() == "2013-07"
+    page.locator("#track-effect").select_option("border-radius")
+    page.locator("#landmarks button",has_text="Chrome 1").click()
+    assert page.locator("#month").input_value() == "2008-12"
+    assert "3 of 5" in page.locator("#snapshot-tally").inner_text()
+    page.locator("[data-slot=chrome-left]").click()
+    page.locator("[data-slot=ie-right]").click()
+    assert page.locator("[data-slot=chrome-left]").get_attribute("aria-pressed") == "true"
+    assert page.locator("#left .version").input_value() == "chrome-1"
+    assert page.locator("#right .version").input_value() == "ie-7"
+    with page.expect_download() as result:
+        page.locator("#save-month").click()
+    assert "2008-12" in result.value.suggested_filename
+    assert len(result.value.path().read_text().splitlines()) == 1 + 5 * page.locator(".property").count()
+    page.locator("#scrub").press("Home")
+    assert page.locator("#month").input_value() == "1995-08"
+    assert page.locator("#earlier").is_disabled()
+    assert page.locator(".standing.later").count() == 5
+    page.locator("#year").select_option("2011")
+    page.locator("#month").select_option("2011-03")
+    assert "5 of 5" in page.locator("#snapshot-tally").inner_text()
+    page.locator("#scrub").press("End")
+    assert page.locator("#later").is_disabled()
+    assert page.locator(".standing.later").count() == 0
+    assert "view=history" in page.url
+    page.locator("#see-pair").click()
+    assert "view=history" not in page.url
+    assert page.locator("#effect").input_value() == "border-radius"
+    assert page.locator("#left .version").input_value() == "chrome-1"
+    fits(page)
     assert not errors, errors
     page.close()
 

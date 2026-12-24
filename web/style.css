@@ -134,3 +134,88 @@ code,.counter,.tag,.readout,.title,.address,.logo,.motto,.stamp span,#verdict a,
   #mini .sticker{font-size:14px;padding:9px 8px}
 }
 @media screen and (max-width:370px){#mini .chip{zoom:.62}}
+
+.sticker.halo{outline-color:#fff;outline-width:4px}
+.sticker.ring{outline:3px solid #fff}
+#examples .time-jump{border-color:var(--bright);color:var(--bright)}
+#examples .time-jump:hover{color:var(--ink);background:var(--bright)}
+#history{scroll-margin-top:1em}
+#history .calendar{display:grid;grid-template-columns:142px 100px minmax(0,1fr) auto}
+#history .calendar label{min-width:0}
+.scrubber,#landmarks,.slots,.legend,.score{display:flex;gap:10px;align-items:center}
+.scrubber{font:700 14px/1.4 ui-monospace,monospace;color:var(--teal);margin:10px 0}
+#scrub{flex:1;cursor:pointer;accent-color:var(--teal);min-height:34px}
+#landmarks,.legend{flex-wrap:wrap;gap:7px}
+#landmarks{color:var(--slate);font-size:.9rem}
+#landmarks button,.slots button{min-height:36px;padding:5px 9px;font-size:14px}
+#history #snapshot-tally{margin:21px 0 12px;overflow-wrap:anywhere}
+#snapshot-tally strong{color:var(--bright);font-size:1.15rem}
+.legend span{padding:2px 7px;border-radius:3px;font-size:13px;font-weight:700}
+#standings{margin:15px 0 18px;border:1px solid #465878;border-radius:6px;background:#101b34}
+.standing{display:grid;grid-template-columns:165px minmax(0,1fr) 160px 124px;align-items:center;gap:18px;border-top:1px solid #354866;padding:9px 14px;break-inside:avoid}
+.standing.labels{background:#1c3150;color:#d5def0;font-size:14px;font-weight:650;border:none;overflow-wrap:anywhere;border-radius:6px 6px 0 0}
+.release{display:grid;font-size:15px}
+.release a,.later{font-size:13px}
+.later{color:var(--slate)}
+.later a{grid-column:2/-1}
+.measure{display:flex;height:15px;border-radius:2px;flex:1;gap:2px;overflow:hidden;print-color-adjust:exact}
+.score b{min-width:50px;text-align:end;font:700 14px/1.4 ui-monospace,monospace}
+.slots{gap:5px}
+.slots button{flex:1}
+.standing .state{justify-self:start}
+.mobile-effect{display:none}
+#month-link{width:100%;padding:7px}
+#month-status:not(:empty){color:var(--bright);margin-top:10px}
+#history .after{gap:8px}
+#history button:is(#copy-month,#save-month){background:transparent;border-color:#7084a4;color:var(--teal)}
+#history button:is(#copy-month,#save-month):hover{background:var(--bright);color:var(--ink)}
+@media(max-width:910px){
+  #history .calendar{grid-template-columns:minmax(130px,1fr) 95px minmax(0,2.5fr)}
+  #history .switch{grid-column:1/-1;padding:0}
+  .standing{grid-template-columns:128px minmax(0,1fr) 116px 114px;gap:10px}
+}
+@media(max-width:710px){
+  #examples .time-jump{grid-column:1/-1}
+  #history .calendar{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+  #history .calendar label:nth-child(-n+2){grid-column:auto}
+  .standing.labels{display:none}
+  .standing{grid-template-columns:minmax(0,1fr) 108px;padding:11px 9px;gap:8px}
+  .standing:nth-child(2){border-top:none}
+  .slots{grid-column:2;grid-row:1}
+  .score,.standing .state{grid-column:1/-1}
+  .standing .state{font-size:12px;overflow-wrap:anywhere}
+  .mobile-effect{display:inline}
+  .later a{grid-column:1/-1}
+  #landmarks>span{width:100%}
+  #history .after button{flex:1 1 auto;font-size:14px}
+  #see-pair{width:100%}
+}
+@media print{
+  #landmarks,.slots,.scrubber,#history .switch,.standing.labels span:last-child{display:none}
+  .standing,.standing.labels{grid-template-columns:130px minmax(0,1fr) 130px;color:black;background:white}
+  #history #snapshot-tally strong,.score b{color:black}
+  #standings{background:white}
+}
+.scrubber button{font:550 14px/1.2 system-ui,sans-serif}
+.scrubber button:disabled{cursor:default;background:transparent;color:#a4b4ce;border-color:#435676;transform:none}
+#movement{display:flex;flex-wrap:wrap;column-gap:16px;row-gap:4px}
+.transition{padding-left:8px;border-left:2px solid var(--teal)}
+#reversal code{color:var(--bright)}
+@media(min-width:711px){
+  #examples{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  #examples button{font-size:13px;padding:6px 4px}
+}
+@media(min-width:1100px){
+  #examples{grid-template-columns:repeat(10,minmax(0,1fr))}
+  #examples button{line-height:1.15}
+}
+@media(max-width:710px){
+  .scrubber{display:grid;grid-template-columns:36px repeat(2,minmax(0,1fr)) 36px;gap:5px}
+  #first-year{grid-area:1/1}
+  #last-year{grid-area:1/4}
+  #scrub{grid-area:1/2/2/4;width:100%}
+  #earlier{grid-area:2/1/3/3}
+  #later{grid-area:2/3/3/5}
+  .scrubber button{padding:4px;font-size:13px}
+}
+@media print{#history .scrubber{display:none}}

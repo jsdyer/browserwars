@@ -1,4 +1,4 @@
-import { buildIndex, comparison, example, exportComparison, firstUse, fragment, nearest, parseLink, status } from './model.mjs';
+import { buildIndex, comparison, example, exportComparison, firstUse, fragment, nearest, parseLink, status, selectedMonth, snapshot, exportSnapshot, changes } from './model.mjs';
 
 const $ = s => document.querySelector(s);
 const names = {standard:'Standard', prefixed:'Prefixed', disabled:'Prefix off', absent:'No support'};
@@ -22,6 +22,28 @@ function button(text, run, className) {
   return b;
 }
 
+function download(csv, filename) {
+  const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const link = anchor('Download', url);
+  link.download = 'browser-wars-' + filename + '.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+async function copyView(view, statusId, linkId) {
+  const url = new URL(fragment(view), location.href).href;
+  try {
+    await navigator.clipboard.writeText(url);
+    $(statusId).textContent = 'Link copied.';
+  } catch {
+    const el = $(linkId);
+    el.hidden = false;
+    el.value = url;
+    el.select();
+    $(statusId).textContent = 'Copy the selected link.';
+  }
+}
+
 function openLab(data) {
   const db = buildIndex(data);
   const github = 'https://github.com/mdn/browser-compat-data/blob/v' + db.version + '/';
@@ -30,7 +52,7 @@ function openLab(data) {
   let state = parseLink(db, location.hash);
   const panels = {};
   function update(next, scroll = false) {
-    state = {...state, ...next};
+    state = {...state, view:undefined, ...next};
     history.replaceState(null, '', fragment(state));
     render();
     if (scroll) {
@@ -39,32 +61,65 @@ function openLab(data) {
     }
   }
   for (const row of db.examples) {
-    $('#examples').append(button(row[0], () => update(example(row))));
+    $('#examples').append(button(row[0], () => update({...example(row),month:undefined})));
   }
-  for (const [key, f] of Object.entries(db.features)) $('#effect').add(new Option(f.label + ' · ' + key, key));
+  const jump = button('Time machine ↓', () => {
+    update({view:'history', month:selectedMonth(db,state)});
+    showHistory();
+  }, 'time-jump');
+  $('#examples').append(jump);
+  for (const [key, f] of Object.entries(db.features)) {
+    for (const select of ['#effect','#track-effect']) $(select).add(new Option(f.label + ' · ' + key, key));
+  }
   $('#effect').onchange = e => update({feature:e.target.value});
   $('#prefix').onchange = e => update({prefix:e.target.checked});
   $('#swap').onclick = () => update({left:state.right, right:state.left});
-  $('#copy').onclick = async () => {
-    const url = new URL(fragment(state), location.href).href;
-    try {
-      await navigator.clipboard.writeText(url);
-      $('#copy-status').textContent = 'Link copied.';
-    } catch {
-      const el = $('#link');
-      el.hidden = false;
-      el.value = url;
-      el.select();
-      $('#copy-status').textContent = 'Copy the selected link.';
-    }
+  $('#copy').onclick = () => copyView({...state, view:undefined}, '#copy-status','#link');
+  $('#export').onclick = () => download(exportComparison(db,state),state.left + '-vs-' + state.right);
+
+  // Changing the date leaves the illustrated pair pinned until a visitor
+  // explicitly places a release in the left or right window.
+  function showHistory() {
+    $('#month').focus({preventScroll:true});
+    $('#history').scrollIntoView({block:'start'});
+  }
+  function editSnapshot(next) {
+    update({month:selectedMonth(db,state), view:'history', ...next});
+  }
+  const prettyMonth = month => new Date(month + '-01T00:00:00Z').toLocaleDateString('en-CA', {month:'long', year:'numeric', timeZone:'UTC'});
+  const firstMonth = db.months[0], lastMonth = db.months.at(-1);
+  $('#scrub').max = db.months.length - 1;
+  $('#first-year').textContent = firstMonth.slice(0,4);
+  $('#last-year').textContent = lastMonth.slice(0,4);
+  for (const year of new Set(db.months.map(m=>m.slice(0,4)))) $('#year').add(new Option(year,year));
+  $('#month').onchange = e => editSnapshot({month:e.target.value});
+  $('#year').onchange = e => {
+    const month = e.target.value + selectedMonth(db,state).slice(4);
+    editSnapshot({month:month < firstMonth ? firstMonth : month > lastMonth ? lastMonth : month});
   };
-  $('#export').onclick = () => {
-    const url = URL.createObjectURL(new Blob([exportComparison(db,state)],{type:'text/csv;charset=utf-8'}));
-    const link = anchor('Download', url);
-    link.download = 'browser-wars-' + state.left + '-vs-' + state.right + '.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  $('#scrub').oninput = e => {
+    state = {...state, month:db.months[Number(e.target.value)], view:'history'};
+    renderHistory();
+    $('#copy-status').textContent = '';
+    $('#link').hidden = true;
   };
+  // Avoid flooding browser history during a drag.
+  $('#scrub').onchange = () => history.replaceState(null, '', fragment(state));
+  $('#track-effect').onchange = e => editSnapshot({feature:e.target.value});
+  $('#track-prefix').onchange = e => editSnapshot({prefix:e.target.checked});
+  $('#copy-month').onclick = () => copyView({...state, month:selectedMonth(db,state), view:'history'}, '#month-status','#month-link');
+  $('#save-month').onclick = () => download(exportSnapshot(db,state),selectedMonth(db,state));
+  $('#see-pair').onclick = () => update({},true);
+  const launches = new Map();
+  for (const release of db.chronological) {
+    if (launches.has(release.family)) continue;
+    launches.set(release.family,release);
+    const month = release.date.slice(0,7);
+    const b = button(shortName(release), () => editSnapshot({month}));
+    b.dataset.month = month;
+    b.title = prettyMonth(month);
+    $('#landmarks').append(b);
+  }
   for (const side of ['left','right']) {
     const view = $('#window').content.firstElementChild.cloneNode(true);
     view.id = side;
@@ -76,6 +131,11 @@ function openLab(data) {
     versions.onchange = () => update({[side]:versions.value});
     $('#pair').append(view);
     panels[side] = view;
+  }
+  const reversal = db.examples.find(row=>row[1]==='opera-12.1' && row[2]==='opera-15' && row[3]==='transform');
+  if (reversal) {
+    $('#opera-link').href = fragment({...example(reversal), month:db.releases.get(reversal[2]).date.slice(0,7), view:'history'});
+    $('#reversal').hidden = false;
   }
   const dates = [...db.releases.values()].map(v=>v.date).sort();
   $('#edition').textContent = 'MDN Browser Compatibility Data v' + db.version + ' · ' + localDate(db.edition) + '. This edition covers ' + db.releases.size + ' desktop releases (' + dates[0].slice(0,4) + '–' + dates.at(-1).slice(0,4) + ') and ' + Object.keys(db.features).length + ' selected CSS properties. Switching browsers picks the nearest release date in that family.';
@@ -98,6 +158,8 @@ function openLab(data) {
     const sample = node('.sticker');
     sample.removeAttribute('style');
     sample.classList.toggle('underline',feature.startsWith('text-decor') || feature === 'text-underline-offset');
+    sample.classList.toggle('halo',feature === 'outline-style');
+    sample.classList.toggle('ring',feature === 'outline-offset');
     const {value} = db.features[feature];
     if (on) sample.style.setProperty(feature,value);
     const mini = $('.mini-' + side);
@@ -116,6 +178,114 @@ function openLab(data) {
     else if (!first) node('p').textContent = 'Ignored. No matching support recorded in this family.';
     else if (first.date > date) node('p').textContent = 'Ignored. Support starts in ' + shortName(first) + ' with these settings.';
     else node('p').textContent = 'Ignored. The selected version lacks support despite an earlier match.';
+  }
+
+  let changeKey, events;
+  function renderChanges(month) {
+    const key = state.feature + '/' + state.prefix;
+    if (key !== changeKey) {
+      changeKey = key;
+      events = changes(db,state.feature,state.prefix);
+    }
+    const previous = events.filter(e=>e.month < month).at(-1);
+    const next = events.find(e=>e.month > month);
+    for (const [id,event] of [['#earlier',previous],['#later',next]]) {
+      const control = $(id);
+      control.disabled = !event;
+      control.title = event ? prettyMonth(event.month) : 'No more changes in this direction';
+      control.onclick = event ? () => editSnapshot({month:event.month}) : null;
+    }
+    const current = events.find(e=>e.month===month);
+    $('#movement').hidden = !current;
+    $('#movement').replaceChildren();
+    for (const {release,before,after} of current?.transitions || []) {
+      const transition = element('span','', 'transition');
+      transition.append(anchor(shortName(release),dateURL(release.family)),
+        document.createTextNode(' · ' + (before ? names[before] : 'First record') + ' → ' + names[after]));
+      $('#movement').append(transition);
+    }
+  }
+
+  function renderHistory() {
+    const {month, through, properties, rows, available, supported} = snapshot(db,state);
+    renderChanges(month);
+    $('#month-status').textContent = '';
+    $('#month-link').hidden = true;
+    const year = month.slice(0,4);
+    const selector = $('#month');
+    if (selector.dataset.year !== year) {
+      selector.replaceChildren();
+      for (const m of db.months.filter(m=>m.startsWith(year))) {
+        selector.add(new Option(prettyMonth(m).split(' ')[0],m));
+      }
+      selector.dataset.year = year;
+    }
+    selector.value = month;
+    $('#year').value = year;
+    $('#scrub').value = db.months.indexOf(month);
+    $('#scrub').setAttribute('aria-valuetext',prettyMonth(month));
+    $('#track-effect').value = state.feature;
+    $('#track-prefix').checked = state.prefix;
+    for (const b of document.querySelectorAll('#landmarks button')) b.setAttribute('aria-pressed',String(b.dataset.month === month));
+    $('#snapshot-tally').replaceChildren(
+      element('strong',localDate(through) + ' · ' + supported + ' of ' + available),
+      document.createTextNode(' with support for '),
+      anchor(state.feature, propertyURL(state.feature)),
+      document.createTextNode(state.prefix ? ' (prefixes allowed).' : ' (standard only).')
+    );
+    const standings = $('#standings');
+    const focused = document.activeElement?.dataset.slot;
+    standings.replaceChildren();
+    const head = element('div','','standing labels');
+    for (const label of ['Last release by date','All ' + properties + ' properties',state.feature,'Load in window']) head.append(element('span',label));
+    standings.append(head);
+    for (const {family, release, results, counts, total} of rows) {
+      const line = element('div','','standing');
+      const info = element('div','','release');
+      if (!release) {
+        const first = launches.get(family);
+        info.append(element('b',db.browsers[family].name));
+        line.classList.add('later');
+        line.append(info,anchor('First record · ' + localDate(first.date),dateURL(family)));
+        standings.append(line);
+        continue;
+      }
+      info.append(element('b',shortName(release)),anchor(localDate(release.date), dateURL(family)));
+      const meter = element('div','','score');
+      const measure = element('div','','measure');
+      const countLabels = [];
+      for (const [kind,n] of Object.entries(counts)) {
+        if (!n) continue;
+        const segment = element('span','',kind);
+        segment.style.flex = String(n);
+        measure.append(segment);
+        countLabels.push(n + ' ' + names[kind].toLowerCase());
+      }
+      measure.setAttribute('role','img');
+      measure.title = countLabels.join(' · ');
+      measure.setAttribute('aria-label',measure.title);
+      meter.append(measure,element('b',total + '/' + properties));
+      const status = results[state.feature].kind;
+      const choice = element('div','','slots');
+      for (const side of ['left','right']) {
+        const pick = button(side === 'left' ? 'Left' : 'Right', () => editSnapshot({[side]:release.id}));
+        pick.setAttribute('aria-label','Load ' + shortName(release) + ' on the ' + side);
+        pick.setAttribute('aria-pressed',String(state[side] === release.id));
+        pick.dataset.slot = family + '-' + side;
+        choice.append(pick);
+      }
+      const badge = element('span',names[status],'state ' + status);
+      badge.prepend(element('span',state.feature + ' · ','mobile-effect'));
+      line.append(info, meter, badge, choice);
+      standings.append(line);
+    }
+    if (focused) [...standings.querySelectorAll('button')].find(b=>b.dataset.slot===focused)?.focus({preventScroll:true});
+    $('#see-pair').textContent = 'See ' + shortName(db.releases.get(state.left)) + ' vs ' + shortName(db.releases.get(state.right)) + ' ↑';
+    $('#month-note').replaceChildren(
+      document.createTextNode('Bars count the ' + properties + ' selected properties in each family’s most recent recorded release through ' + localDate(through) + '. A release stays here until the next one, even if it was retired. Choose Left and Right to change the windows above. '),
+      anchor('MDN v' + db.version, github.replace('/blob/', '/tree/')),
+      document.createTextNode(' · ' + localDate(db.edition) + '.')
+    );
   }
 
   function renderRace() {
@@ -156,12 +326,14 @@ function openLab(data) {
     $('#link').hidden = true;
     $('#effect').value = state.feature;
     $('#prefix').checked = state.prefix;
-    [...$('#examples').children].forEach((el,i) => el.setAttribute('aria-pressed',String(fragment(example(db.examples[i]))===fragment(state))));
+    const pair = fragment({...state,month:undefined});
+    db.examples.forEach((row,i) => $('#examples').children[i].setAttribute('aria-pressed',String(fragment(example(row))===pair)));
     renderWindow('left');
     renderWindow('right');
     const feature = db.features[state.feature];
     $('#verdict').replaceChildren(anchor(state.feature + ' ↗',propertyURL(state.feature)),element('span',feature.note),
       element('span', ['left','right'].map(k=>shortName(db.releases.get(state[k]))+' '+names[status(db,state[k],state.feature,state.prefix).kind]).join('. '), 'visually-hidden'));
+    renderHistory();
     renderRace();
     const a=db.releases.get(state.left), b=db.releases.get(state.right);
     $('#a').textContent = shortName(a);
@@ -178,10 +350,17 @@ function openLab(data) {
     }
     $('#sources-for').replaceChildren(anchor(state.feature+' support statements', propertyURL(state.feature)),document.createTextNode(' · '),anchor(shortName(a)+' release records',dateURL(a.family)),document.createTextNode(' · '),anchor(shortName(b)+' release records',dateURL(b.family)));
   }
-  window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#left=')){ state=parseLink(db,location.hash); render(); }});
+  window.addEventListener('hashchange',()=>{
+    if (location.hash.startsWith('#left=') || location.hash.startsWith('#month=')) {
+      state=parseLink(db,location.hash);
+      render();
+      if (state.view === 'history') showHistory();
+    }
+  });
   render();
   $('#workspace').hidden = false;
   $('#loading').hidden = true;
+  if (state.view === 'history') showHistory();
 }
 
 fetch('./data/compat.json').then(r=>{

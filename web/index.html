@@ -42,6 +42,42 @@
         <div id="verdict" aria-live="polite"></div>
       </section>
       <div class="model-note">Your browser draws both illustrations using one CSS property at a time. The windows show the same imaginary homepage. The styling outside the button stays fixed.</div>
+      <section class="section" id="history" aria-labelledby="time-title">
+        <div class="tag">Time machine</div>
+        <h2 id="time-title">What worked that month?</h2>
+        <div class="toolbar calendar">
+          <label>Month<select id="month"></select></label>
+          <label>Year<select id="year"></select></label>
+          <label>Track an effect<select id="track-effect"></select></label>
+          <label class="switch"><input type="checkbox" id="track-prefix">Allow vendor prefixes</label>
+        </div>
+        <div class="scrubber">
+          <button id="earlier">← Previous change</button>
+          <span id="first-year"></span>
+          <input type="range" id="scrub" min="0" aria-label="Browse months">
+          <span id="last-year"></span>
+          <button id="later">Next change →</button>
+        </div>
+        <div id="landmarks" role="group" aria-label="First recorded releases"><span>Jump to the first recorded release of</span></div>
+        <p id="snapshot-tally" role="status"></p>
+        <p id="movement" class="caption" hidden></p>
+        <div class="legend">
+          <span class="standard">Standard</span>
+          <span class="prefixed">Prefixed</span>
+          <span class="disabled">Prefix off</span>
+          <span class="absent">No support</span>
+        </div>
+        <div id="standings"></div>
+        <div class="after">
+          <button id="see-pair"></button>
+          <button id="copy-month">Copy month link</button>
+          <button id="save-month">Month CSV ↓</button>
+        </div>
+        <div id="month-status" role="status"></div>
+        <input type="text" id="month-link" aria-label="Link to this month" hidden readonly>
+        <p class="caption" id="month-note"></p>
+        <p class="caption" id="reversal" hidden>Try <a id="opera-link">Opera’s July 2013 reversal</a>. Version 12.1 understood plain <code>transform</code>. Version 15 needed a prefix again. Use Next change to find out when it came back.</p>
+      </section>
       <section class="section" id="races">
         <div class="tag">Release timeline</div>
         <h2 id="chart-title"></h2>
@@ -65,10 +101,11 @@
       <p id="edition"></p>
       <p>A vendor prefix is an extra bit of a property name specific to a browser engine. Firefox 3 understood <code>-moz-border-radius</code>. It needed the prefix to round the button. Firefox 4 understood the plain <code>border-radius</code> too.</p>
       <p>Each result matches the desktop release against MDN’s introduction and removal records. The introduction counts, the removal does not. If both spellings work, the standard form wins. “Prefix off” means that enabling prefixes would change the result.</p>
+      <p>The time machine uses the latest release date in each family by the end of a month or the edition date, whichever comes first. If two releases share a date, it uses the higher release index. Changes track each month’s final result for the selected property, including changes in prefix requirements. A family’s first record counts as a change only if it recognises a spelling of the property.</p>
       <p>These are property-level records. Specific values, quirks, fonts, operating systems and older proprietary workarounds can affect a real page. This illustration cannot reproduce an actual historical rendering engine.</p>
       <p id="sources-for"></p>
       <p>Read <a href="https://github.com/mdn/browser-compat-data">MDN Browser Compatibility Data</a> and its <a href="https://github.com/mdn/browser-compat-data/blob/main/LICENSE">CC0 licence</a>. Find the release in <code>browsers</code> under <code>releases</code> and look for <code>__compat.support</code> in the selected property.</p>
-      <p><strong>Privacy.</strong> Comparisons use bundled data. The browser and feature selections stay in this tab and in the shareable fragment of your link. Opening a source visits that site.</p>
+      <p><strong>Privacy.</strong> Comparisons use bundled data. The browser, month and feature selections stay in this tab and in the shareable fragment of your link. Opening a source visits that site.</p>
     </section>
     <!-- common-use-links -->
   </main>

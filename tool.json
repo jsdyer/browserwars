@@ -1,7 +1,7 @@
 {
   "id": "browserwars",
   "title": "Browser Wars",
-  "description": "See how two browsers handled the same web button. Pick releases from Internet Explorer to Chrome and try old CSS prefixes.",
+  "description": "Compare two browsers on the same guestbook button, or pick a month and see which CSS effects worked across browsers.",
   "category": "media",
   "tags": [
     "CSS",
@@ -13,7 +13,9 @@
     "Safari",
     "Opera",
     "Edge",
-    "MDN"
+    "MDN",
+    "vendor prefixes",
+    "time machine"
   ],
   "icon": "scan-search",
   "url": "/browserwars/",
@@ -22,6 +24,6 @@
   "access": "browser",
   "data_info": {
     "mode": "reference",
-    "detail": "Historical desktop release dates and CSS support statements from MDN Browser Compatibility Data. The button illustrations use the selected property in your current browser."
+    "detail": "MDN Browser Compatibility Data supplies release dates and support records for 30 CSS properties across 641 desktop releases. Your browser draws the illustrations."
   }
 }
