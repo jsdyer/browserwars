@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="cobalt">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Compare old web browser support for CSS features · CoolCode</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
@@ -13,28 +15,81 @@
   <a class="skip" href="#main">Skip to content</a>
   <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
   <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+    <div class="hero">
+      <div>
+        <span class="tag">The old web <span aria-hidden="true">/</span> CSS lab</span>
+        <h1>{{TITLE}}</h1>
+        <p class="intro">{{DESCRIPTION}}</p>
+        {{COMMITMENTS}}
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
+      <div class="pixel" aria-hidden="true"><img src="./favicon.svg" width="104" height="104" alt=""></div>
+    </div>
+    <noscript>This comparison needs JavaScript. The source and compatibility records are available below.</noscript>
+    <p id="loading" role="status">Opening the compatibility records…</p>
+    <div id="workspace" hidden>
+      <div id="examples" aria-label="Try a comparison" role="group"></div>
+      <section id="studio" aria-label="Compare how the button looks">
+        <div class="toolbar">
+          <label>Choose an effect<select id="effect"></select></label>
+          <label class="switch"><input type="checkbox" id="prefix"><span>Allow vendor prefixes</span></label>
+          <button id="swap">⇄ Swap</button>
+          <button id="copy">Copy link</button>
+        </div>
+        <div id="copy-status" role="status"></div>
+        <input type="text" id="link" aria-label="Link to this comparison" hidden readonly>
+        <div id="mini" aria-hidden="true"><div class="mini-left"></div><div class="mini-right"></div></div>
+        <div id="pair"></div>
+        <div id="verdict" aria-live="polite"></div>
+      </section>
+      <div class="model-note">Your browser draws both illustrations using one CSS property at a time. The windows show the same imaginary homepage. The styling outside the button stays fixed.</div>
+      <section class="section" id="races">
+        <div class="tag">Release timeline</div>
+        <h2 id="chart-title"></h2>
+        <p id="chart-note"></p>
+        <div id="race"></div>
+        <p class="caption">The first qualifying release in each desktop family is a starting point. Features can disappear and return. Select individual versions above to check gaps.</p>
+      </section>
+      <section class="section">
+        <div class="tag">Property checklist</div>
+        <h2>What else changed?</h2>
+        <p id="tally"></p>
+        <div class="compare" id="compare">
+          <div class="subhead"><b>Try a property</b><b id="a"></b><b id="b"></b></div>
+          <div id="matrix"></div>
+        </div>
+        <div class="after"><button id="export">Download comparison CSV ↓</button><a href="./data/compat.json">All selected records (JSON)</a></div>
+      </section>
+    </div>
+    <section class="section" id="sources">
+      <h2>How to read the results</h2>
+      <p id="edition"></p>
+      <p>A vendor prefix is an extra bit of a property name specific to a browser engine. Firefox 3 understood <code>-moz-border-radius</code>. It needed the prefix to round the button. Firefox 4 understood the plain <code>border-radius</code> too.</p>
+      <p>Each result matches the desktop release against MDN’s introduction and removal records. The introduction counts, the removal does not. If both spellings work, the standard form wins. “Prefix off” means that enabling prefixes would change the result.</p>
+      <p>These are property-level records. Specific values, quirks, fonts, operating systems and older proprietary workarounds can affect a real page. This illustration cannot reproduce an actual historical rendering engine.</p>
+      <p id="sources-for"></p>
+      <p>Read <a href="https://github.com/mdn/browser-compat-data">MDN Browser Compatibility Data</a> and its <a href="https://github.com/mdn/browser-compat-data/blob/main/LICENSE">CC0 licence</a>. Find the release in <code>browsers</code> under <code>releases</code> and look for <code>__compat.support</code> in the selected property.</p>
+      <p><strong>Privacy.</strong> Comparisons use bundled data. The browser and feature selections stay in this tab and in the shareable fragment of your link. Opening a source visits that site.</p>
     </section>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
   </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+  <footer><a href="https://coolcode.ca/topics/what-happened-to-old-websites/">More old web history</a> {{ISSUE_LINK}}</footer>
+  <template id="window">
+    <article class="window">
+      <div class="title"><b class="window-title"></b><span aria-hidden="true">– ▢ ×</span></div>
+      <div class="pick">
+        <label>Browser<select class="family"></select></label>
+        <label>Release<select class="version"></select></label>
+      </div>
+      <div class="address" aria-hidden="true"><span>◀　▶</span><span>sunset.example/~piper/</span></div>
+      <div class="page">
+        <div class="logo">Sunset Club</div>
+        <div class="motto">★　A little corner of the web　★</div>
+        <div class="sample"><span class="sticker">Sign guestbook</span></div>
+        <span class="counter" aria-hidden="true">0 0 0 4 2 1</span>
+      </div>
+      <div class="snapshot"><span class="state"></span><a class="date"></a></div>
+      <div class="readout"><code></code><p></p></div>
+    </article>
+  </template>
 </body>
 </html>

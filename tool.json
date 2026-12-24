@@ -1,16 +1,27 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
+  "id": "browserwars",
+  "title": "Browser Wars",
+  "description": "See how two browsers handled the same web button. Pick releases from Internet Explorer to Chrome and try old CSS prefixes.",
+  "category": "media",
+  "tags": [
+    "CSS",
+    "browser history",
+    "web design",
+    "Internet Explorer",
+    "Firefox",
+    "Chrome",
+    "Safari",
+    "Opera",
+    "Edge",
+    "MDN"
+  ],
   "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "url": "/browserwars/",
+  "source": "https://github.com/jsdyer/browserwars",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "reference",
+    "detail": "Historical desktop release dates and CSS support statements from MDN Browser Compatibility Data. The button illustrations use the selected property in your current browser."
   }
 }
