@@ -107,6 +107,56 @@ def check(browser, url, width, screenshots):
     assert page.locator("#effect").input_value() == "border-radius"
     assert page.locator("#left .version").input_value() == "chrome-1"
     fits(page)
+    page.goto(url+"#button=shadow&view=play")
+    expect(page.locator('#guess-left')).to_be_visible()
+    assert page.is_hidden('#button-answer')
+    page.press('#target','Enter')
+    assert not page.locator('#target').evaluate('b=>b.style.textShadow')
+    page.click('#target')
+    assert page.locator('#target').evaluate('b=>b.style.textShadow')
+    page.press('#guess-left','Enter')
+    expect(page.locator('#button-result')).to_contain_text('Correct! Safari 1.1 only')
+    assert 'October 2012' in page.inner_text('#button-finding')
+    assert page.url.endswith('#button=shadow&view=answer')
+    assert page.locator('#button-matches .has-all').count()==1
+    assert 'v8.1.14/css/properties/text-shadow' in page.get_attribute('#button-sources a','href')
+    fits(page)
+    page.click('#button-again')
+    page.click('#guess-right')
+    assert '1 correct' in page.inner_text('#button-score')
+    for result in ['neither','right','left','both','right']:
+        page.click('#button-next')
+        page.click('#guess-'+result)
+        assert page.inner_text('#button-result').startswith('Correct!')
+        fits(page)
+    assert page.inner_text('#button-score')=='6 correct · 6/6'
+    page.click('#button-next')
+    assert '0 correct' in page.inner_text('#button-score')
+    page.check('#effects input[value=transform]')
+    page.check('#effects input[value=border-radius]')
+    page.click('#guess-neither')
+    assert 'September 2015' in page.inner_text('#button-finding')
+    assert 'button=custom' in page.url
+    page.reload()
+    expect(page.locator('#button-finding')).to_contain_text('September 2015')
+    page.check('#game-prefix')
+    assert 'October 2012' in page.inner_text('#button-finding')
+    page.click('#inspect-month')
+    expect(page.locator('#month')).to_have_value('2012-10')
+    assert page.is_hidden('#button-game')
+    page.go_back()
+    expect(page.locator('#button-result')).to_be_visible()
+    page.click('#button-details')
+    assert page.input_value('#left .version')=='safari-1.1'
+    assert page.input_value('#right .version')=='ie-9'
+    page.click('#use-versions')
+    assert page.is_visible('#guess-left') and 'button=custom' in page.url
+    page.goto(url+'#button=absent&view=answer')
+    expect(page.locator('#button-warning')).to_be_visible()
+    assert page.is_hidden('#button-answer')
+    page.click('#button-surprise')
+    assert page.input_value('#button-round')!='shadow'
+    fits(page)
     assert not errors, errors
     page.close()
 

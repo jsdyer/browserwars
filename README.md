@@ -1,12 +1,24 @@
 # Browser Wars
 
-[Open the CSS comparison](https://coolcode.ca/browserwars/#left=firefox-3&right=ie-8&feature=border-radius&prefix=1) · [July 2013 in the time machine](https://coolcode.ca/browserwars/#left=opera-12.1&right=opera-15&feature=transform&prefix=0&month=2013-07&view=history) · [Data](./web/data/compat.json) · [Report a correction](https://coolcode.ca/report/?tool=browserwars)
+[Play the guestbook game](https://coolcode.ca/browserwars/#button=shadow&view=play) · [Open the CSS comparison](https://coolcode.ca/browserwars/#left=firefox-3&right=ie-8&feature=border-radius&prefix=1) · [July 2013 in the time machine](https://coolcode.ca/browserwars/#left=opera-12.1&right=opera-15&feature=transform&prefix=0&month=2013-07&view=history) · [Data](./web/data/compat.json) · [Report a correction](https://coolcode.ca/report/?tool=browserwars)
 
 <!-- coolcode:guide -->
-Try Opera 12.1 beside Opera 15 with prefixes off. The tilted guestbook button straightens out in the newer release. Open the time machine at July 2013 and choose Next change to see when Opera regained support for plain CSS transform.
+Give the guestbook button a shadow and guess which browser could draw it. Compare Safari 1.1 from 2003 with Internet Explorer 9 from 2011, then try all six pairs. Add round corners and a tilt, switch browser-specific spellings on and watch the first matching month change. Choose two desktop releases in the lab and use Quiz this pair to make your own challenge.
 <!-- /coolcode:guide -->
 
 Compare desktop browsers on a small set of CSS properties. Pick a preset or change either family and version. Switching families chooses the closest release date to the previous selection. The timeline loads a first qualifying version on the right. The checklist loads another effect. Copy a comparison link or download the full set of compared properties as CSV.
+
+## Could your browser draw it?
+
+Each round asks which of two desktop releases supported every selected property. Choose the first release, the second, both or neither. Press the big guestbook button to compare the styled and plain versions. The first guess for each featured pair counts in this tab. Retry, move between pairs, shuffle or start again after all six. A reload clears the score. Copy link shares the question or the revealed answer without the score or your guesses.
+
+[See the shadow answer](https://coolcode.ca/browserwars/#button=shadow&view=answer). The [MDN text-shadow record](https://github.com/mdn/browser-compat-data/blob/v8.1.14/css/properties/text-shadow.json) lists support starting at [Safari 1.1](https://github.com/mdn/browser-compat-data/blob/v8.1.14/browsers/safari.json) in 2003. [Internet Explorer 9](https://github.com/mdn/browser-compat-data/blob/v8.1.14/browsers/ie.json) lacked it in 2011. The first matching month for those two families was October 2012, with IE 10 and Safari 6.
+
+Try a [three-effect design](https://coolcode.ca/browserwars/#button=custom&view=answer&a=safari-1.1&b=ie-9&fx=text-shadow%2Cborder-radius%2Ctransform&prefix=0). Combine a text shadow, rounded corners and tilt. With standard CSS spelling the first matching month moves to September 2015. Allowing browser-specific prefixes such as `-webkit-transform` brings it back to October 2012. The sample represents MDN property support in a modern illustration.
+
+- The first matching month uses each selected family’s latest release at each month-end, following the time machine rules below. It tests all selected properties together, including the prefix setting. Two releases from one family use a single monthly history. Support can drop later, as Opera’s tilt example shows.
+- The month link opens the time machine. Compare opens the two exact versions in the lab. Both inspect one property, favouring the first difference. Use Quiz this pair to test any two distinct releases from the lab. It carries the spelling rule and a matching game effect, defaulting to text shadow if your lab property is outside the four game effects.
+- Changing effects or spelling starts unscored practice. Keep at least one effect checked. After an answer the result updates as you edit. Use Guess again to share the question.
 
 ## Travel month by month
 
@@ -35,6 +47,8 @@ The fixed edition uses [MDN Browser Compatibility Data v8.1.14](https://github.c
 No external data calls run during the comparison. Selected IDs and options go into the URL fragment for sharing. The page does not save them to storage. CoolCode's common navigation and first-party visit counter are present. Opening a cited source or report link visits that destination.
 
 ## Expand or customize
+
+To adjust the game, edit the `rounds` and `styles` lists in [web/button-model.mjs](./web/button-model.mjs). Each round has a stable short ID, display label, two release IDs, property keys and a prefix flag. Retain existing IDs for shared links. Use properties with a reviewed visual value in the pinned compatibility data. Check overlapping effects at narrow widths and add coverage in [tests/button.test.mjs](./tests/button.test.mjs) and [tests/browser_smoke.py](./tests/browser_smoke.py). The game skips missing presets and warns when an old link is unavailable.
 
 1. Edit [config/selection.json](./config/selection.json). Choose desktop family keys from MDN's browsers collection. Add a property by its exact key under CSS properties, a short label, a demonstrative CSS value for the button and a plain explanation. Only reviewed, static, self-contained CSS values belong here. Add or change a preset using its label, left and right family-version IDs, property key and whether to allow prefixes. Keep the first example as the default. The time machine derives its date range and first-release shortcuts from the extract. The Opera lesson appears when the matching preset is present. Update examples, guide and tests when changing coverage.
 2. To change editions, review the MDN publisher release and update the package version and matching published tarball integrity string in the configuration. Run `python3 scripts/import_compat.py` or provide the same pinned tarball with `--archive /path/to/package.tgz`. The command verifies the archive before reading its JSON and replaces the local data only after validation. Historical releases remain in the extract. Earlier editions remain available through Git history. Check any changes to coverage, source links, status windows and the figures here before committing.

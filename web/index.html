@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>Compare old web browser support for CSS features · CoolCode</title>
+  <title>Browser Wars · Guestbook game and CSS history · CoolCode</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./button.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
+  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions</a></header>
   <main id="main">
     <div class="hero">
       <div>
@@ -27,11 +28,72 @@
     <noscript>This comparison needs JavaScript. The source and compatibility records are available below.</noscript>
     <p id="loading" role="status">Opening the compatibility records…</p>
     <div id="workspace" hidden>
+      <nav class="play-nav" aria-label="Choose an activity">
+        <button id="go-game">Play</button>
+        <button id="go-lab">Compare ↓</button>
+        <button id="go-time">Time machine ↓</button>
+      </nav>
+      <section id="button-game" hidden aria-labelledby="button-heading">
+        <div class="deck-top">
+          <select id="button-round" aria-label="Choose a round"></select>
+          <span id="button-score"></span>
+        </div>
+        <p id="button-warning" role="status" hidden>This challenge is unavailable in this edition. Try the opening pair.</p>
+        <div id="game-board">
+          <div class="artboard">
+            <div class="monitor">
+              <div class="screen">
+                <b aria-hidden="true">Sunset Club</b>
+                <button id="target" aria-label="Sign guestbook preview, show the plain button" aria-pressed="false">Sign guestbook</button>
+                <span class="pixel-pointer" aria-hidden="true"></span>
+                <span id="target-note" aria-hidden="true">Press to see it plain</span>
+              </div>
+              <div class="bezel" aria-hidden="true"><span></span><b>CC•2000</b><i></i></div>
+            </div>
+            <div id="effects" role="group" aria-label="Change the guestbook button"></div>
+            <label class="prefix-choice"><input type="checkbox" id="game-prefix"> Allow browser-specific spellings</label>
+          </div>
+          <div class="questions">
+            <h2 id="button-heading" tabindex="-1">Who could draw this button?</h2>
+            <div id="button-play">
+              <p id="button-question"></p>
+              <div id="guess-group">
+                <button id="guess-left"></button>
+                <button id="guess-right"></button>
+                <button id="guess-both">Both</button>
+                <button id="guess-neither">Neither</button>
+              </div>
+            </div>
+            <div id="button-answer" hidden>
+              <h3 id="button-result" tabindex="-1" role="status"></h3>
+              <div id="button-matches"></div>
+              <p id="button-finding"></p>
+              <div class="button-actions">
+                <button id="button-next">Next pair →</button>
+                <button id="button-details">Compare ↓</button>
+              </div>
+            </div>
+            <div class="game-links">
+              <button id="button-again" hidden>Guess again</button>
+              <button id="button-surprise">Shuffle</button>
+              <button id="button-copy">Copy link</button>
+            </div>
+            <p id="button-shared" role="status"></p>
+            <input hidden readonly type="text" id="button-link" aria-label="Share this challenge">
+          </div>
+        </div>
+        <div class="game-notes">
+          <p id="button-sources"></p>
+          <p>Desktop support only. Your browser draws the sample.</p>
+        </div>
+      </section>
+      <h2 class="lab-heading" id="compare-label" tabindex="-1">Compare two releases</h2>
       <div id="examples" aria-label="Try a comparison" role="group"></div>
       <section id="studio" aria-label="Compare how the button looks">
         <div class="toolbar">
           <label>Choose an effect<select id="effect"></select></label>
           <label class="switch"><input type="checkbox" id="prefix"><span>Allow vendor prefixes</span></label>
+          <button id="use-versions">Quiz this pair ↑</button>
           <button id="swap">⇄ Swap</button>
           <button id="copy">Copy link</button>
         </div>
@@ -99,6 +161,8 @@
     <section class="section" id="sources">
       <h2>How to read the results</h2>
       <p id="edition"></p>
+      <p>In the game, choose one or more button effects. A release needs all the selected properties to match. Turn on browser-specific spellings to allow prefixes. Compare opens the selected releases and one of those effects in the lab. IE means Internet Explorer. The month link shows the same effect in the time machine. Quiz this pair takes your browsers back into the game. It uses the lab effect if it’s one of the four illustrated effects, or defaults to a text shadow.</p>
+      <p>The answer also shows the first month when each selected family’s latest desktop release supported the full design. That month can precede a later loss of support. A pair from one family uses that family alone. The score counts the first guess per featured pair in this tab and resets on reload. Change an effect or the spelling rule for unscored practice.</p>
       <p>A vendor prefix is an extra bit of a property name specific to a browser engine. Firefox 3 understood <code>-moz-border-radius</code>. It needed the prefix to round the button. Firefox 4 understood the plain <code>border-radius</code> too.</p>
       <p>Each result matches the desktop release against MDN’s introduction and removal records. The introduction counts, the removal does not. If both spellings work, the standard form wins. “Prefix off” means that enabling prefixes would change the result.</p>
       <p>The time machine uses the latest release date in each family by the end of a month or the edition date, whichever comes first. If two releases share a date, it uses the higher release index. Changes track each month’s final result for the selected property, including changes in prefix requirements. A family’s first record counts as a change only if it recognises a spelling of the property.</p>

@@ -1,3 +1,4 @@
+import { mountButtonGame } from './button-game.mjs';
 import { buildIndex, comparison, example, exportComparison, firstUse, fragment, nearest, parseLink, status, selectedMonth, snapshot, exportSnapshot, changes } from './model.mjs';
 
 const $ = s => document.querySelector(s);
@@ -322,6 +323,7 @@ function openLab(data) {
   }
 
   function render() {
+    $('#use-versions').disabled=state.left===state.right;
     $('#copy-status').textContent = '';
     $('#link').hidden = true;
     $('#effect').value = state.feature;
@@ -350,7 +352,10 @@ function openLab(data) {
     }
     $('#sources-for').replaceChildren(anchor(state.feature+' support statements', propertyURL(state.feature)),document.createTextNode(' · '),anchor(shortName(a)+' release records',dateURL(a.family)),document.createTextNode(' · '),anchor(shortName(b)+' release records',dateURL(b.family)));
   }
+  const loadGame=mountButtonGame({db,propertyURL,dateURL,lab:()=>state,
+    inspect:pair=>update(pair,true),showTime:()=>jump.click()});
   window.addEventListener('hashchange',()=>{
+    loadGame(location.hash);
     if (location.hash.startsWith('#left=') || location.hash.startsWith('#month=')) {
       state=parseLink(db,location.hash);
       render();
@@ -360,6 +365,7 @@ function openLab(data) {
   render();
   $('#workspace').hidden = false;
   $('#loading').hidden = true;
+  loadGame(location.hash);
   if (state.view === 'history') showHistory();
 }
 

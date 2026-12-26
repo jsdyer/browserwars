@@ -1,7 +1,7 @@
 {
   "id": "browserwars",
   "title": "Browser Wars",
-  "description": "Compare two browsers on the same guestbook button, or pick a month and see which CSS effects worked across browsers.",
+  "description": "Style a guestbook button and guess which browsers could draw it. Compare web history month by month.",
   "category": "media",
   "tags": [
     "CSS",
@@ -15,7 +15,11 @@
     "Edge",
     "MDN",
     "vendor prefixes",
-    "time machine"
+    "time machine",
+    "guestbook game",
+    "text shadow",
+    "retro web",
+    "CSS quiz"
   ],
   "icon": "scan-search",
   "url": "/browserwars/",
